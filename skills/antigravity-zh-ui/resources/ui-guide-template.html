@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity 界面中英对照速查面板</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-4 min-w-0">
+    <!-- Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">中文导航</span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Antigravity 英文界面实时中英对照字典</h1>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            输入客户端界面上的任意英文单词（如 <code class="text-[var(--code-foreground)]">Sandbox</code>、<code class="text-[var(--code-foreground)]">Policy</code>、<code class="text-[var(--code-foreground)]">Artifacts</code>）或中文关键词，快速定位菜单含义与推荐配置。
+          </p>
+        </div>
+        <div id="count-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">
+          共 36 项
+        </div>
+      </div>
+
+      <!-- Visual Region Map -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+        <button type="button" data-region="sidebar" class="region-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+          <div class="text-xs font-semibold">1. 左侧导航栏</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Left Sidebar</div>
+        </button>
+        <button type="button" data-region="chat" class="region-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+          <div class="text-xs font-semibold">2. 聊天与 / 命令</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Chat &amp; Slash</div>
+        </button>
+        <button type="button" data-region="pane" class="region-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+          <div class="text-xs font-semibold">3. 右侧辅助面板</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Auxiliary Pane</div>
+        </button>
+        <button type="button" data-region="settings" class="region-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition">
+          <div class="text-xs font-semibold">4. 设置与安全权限</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Settings &amp; Policy</div>
+        </button>
+      </div>
+
+      <!-- Search & Category Tabs -->
+      <div class="space-y-2.5 pt-1">
+        <div class="relative">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="搜索英文按钮、设置项或中文释义（例如：request-review、沙盒、定时任务、/plan）..."
+            class="w-full px-3.5 py-2 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+          />
+          <button
+            id="clear-btn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]"
+          >
+            清空
+          </button>
+        </div>
+
+        <div id="tabs" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1"></div>
+      </div>
+    </div>
+
+    <!-- Items Grid -->
+    <div id="items-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
+      <div class="text-sm font-semibold">未找到匹配的界面词条</div>
+      <div class="text-xs text-[var(--muted-foreground)]">你可以直接在聊天框把界面截图或英文词发给我，我会立即为你翻译并解释。</div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'all', label: '全部界面' },
+      { id: 'sidebar', label: '左侧导航栏' },
+      { id: 'chat', label: '聊天与斜杠命令' },
+      { id: 'pane', label: '右侧辅助面板' },
+      { id: 'settings', label: '全局与项目设置' },
+      { id: 'ide', label: 'IDE 专属与快捷键' }
+    ];
+
+    const UI_ITEMS = [
+      // Sidebar
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'New Conversation', zh: '新建对话', desc: '开启一个全新的 AI 对话与任务上下文。' },
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'Projects / Workspaces', zh: '项目 / 工作区', desc: '切换、添加或管理你的本地代码仓库与项目文件夹。' },
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'Scheduled Tasks', zh: '定时与自动化任务', desc: '查看、创建周期性定时运行（Cron）或延时触发的后台任务。' },
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'Skills & Customizations', zh: '技能与自定义（插件中心）', desc: '开关已安装的插件（如本中文插件）、查看技能（Skills）、规则（Rules）与 MCP 服务。' },
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'Marketplace', zh: '插件应用市场', desc: '浏览并一键安装官方及合作伙伴扩展插件（如 Google Docs、GitHub、Notion、Supabase 等）。' },
+      { cat: 'sidebar', path: 'Left Sidebar', en: 'Settings', zh: '系统与智能体设置', desc: '配置默认模型、命令审批策略、终端沙盒、联网权限及界面主题。' },
+
+      // Chat & Slash
+      { cat: 'chat', path: 'Chat Canvas', en: 'Model Selection', zh: '模型选择', desc: '切换当前对话使用的模型（Flash 响应更快，Pro 复杂推理更强）。' },
+      { cat: 'chat', path: 'Chat Input', en: '@ (Mentions)', zh: '@ 引用附加内容', desc: '在输入框敲 @，可指定引用某个文件、文件夹、历史对话、终端输出或规则。' },
+      { cat: 'chat', path: 'Approval Bar', en: 'Allow Once / Always Allow / Deny', zh: '仅本次允许 / 始终允许 / 拒绝', desc: '当 AI 请求执行终端命令或访问外部路径时的安全审批按钮；Always Allow 会记入白名单。' },
+      { cat: 'chat', path: 'Plan Card', en: 'Proceed', zh: '批准并开始执行', desc: '在 AI 生成完执行方案（Plan）后，点击此按钮让 AI 正式动手执行。' },
+      { cat: 'chat', path: 'Slash Command', en: '/plan', zh: '分步规划模式', desc: '面对复杂需求时先制定详细实施计划，等你确认后再修改代码。' },
+      { cat: 'chat', path: 'Slash Command', en: '/browser', zh: '内置浏览器自动化', desc: '派浏览器子智能体自动打开网页、点击交互、填表或检查本地前端页面。' },
+      { cat: 'chat', path: 'Slash Command', en: '/goal', zh: '持久目标模式', desc: '适合长耗时任务，AI 会反复验证和推进，直到彻底达成你的目标才停下。' },
+      { cat: 'chat', path: 'Slash Command', en: '/boost', zh: '深度思考增强模式', desc: '开启深度规划、多角度分析与严格自我核验，适合疑难 Bug 或架构设计。' },
+      { cat: 'chat', path: 'Slash Command', en: '/grill-me', zh: '交互式需求访谈', desc: '让 AI 主动向你提问，把模糊想法逐步澄清为严密的设计方案。' },
+      { cat: 'chat', path: 'Slash Command', en: '/teamwork', zh: '多智能体团队协作', desc: '启动多个自主智能体分工协作完成大型项目。' },
+      { cat: 'chat', path: 'Slash Command', en: '/schedule', zh: '创建定时/周期指令', desc: '用自然语言设置每天/每周自动运行的任务或一次性倒计时提醒。' },
+      { cat: 'chat', path: 'Slash Command', en: '/learn', zh: '沉淀习惯与经验', desc: '把刚刚纠正 AI 的偏好或复杂环境配置保存为长期记忆（规则或技能）。' },
+      { cat: 'chat', path: 'Slash Command', en: '/compact', zh: '压缩长对话上下文', desc: '当对话很长时自动提炼摘要，释放上下文窗口空间。' },
+
+      // Auxiliary Side Pane
+      { cat: 'pane', path: 'Right Auxiliary Pane', en: 'Artifacts', zh: '产物与可视化面板', desc: '集中展示 AI 生成的方案报告、检查清单以及像本页面这样的交互式 HTML 面板。' },
+      { cat: 'pane', path: 'Right Auxiliary Pane', en: 'Files Changed', zh: '已修改文件对比', desc: '查看本次对话中新增、编辑或删除的所有文件及代码增删差异（Diff）。' },
+      { cat: 'pane', path: 'Right Auxiliary Pane', en: 'Subagents', zh: '子智能体监控', desc: '查看正在后台并行工作的子智能体（如代码检索、浏览器操作、图片生成）状态。' },
+      { cat: 'pane', path: 'Right Auxiliary Pane', en: 'Background Tasks', zh: '后台运行任务', desc: '监控仍在后台运行的开发服务器、长耗时构建任务或定时器。' },
+      { cat: 'pane', path: 'Right Auxiliary Pane', en: 'Terminals', zh: '终端控制台', desc: '查看 AI 运行过的 PowerShell / 命令行完整输出日志。' },
+
+      // Global & Project Settings
+      { cat: 'settings', path: 'Settings > Global', en: 'Tool Execution Policy', zh: '工具与命令执行审批策略', desc: 'always-proceed（全自动执行）| request-review（执行前请求确认，推荐）| proceed-in-sandbox（沙盒内自动，外部需确认）| strict（每次严审）。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Terminal Sandbox', zh: '终端安全隔离沙盒', desc: '开启后在受限隔离沙盒内运行终端命令，防止误改系统关键文件。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Non-Workspace File Access', zh: '工作区外文件读写权限', desc: '控制 AI 能否访问当前项目文件夹以外的路径：allow（允许）/ ask（每次询问）/ deny（禁止）。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Internet Access Policy', zh: '互联网访问策略', desc: '控制 AI 能否发起外部网络请求：allow（允许）/ ask（询问）/ deny（禁止）。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Permission Grants', zh: '已授权权限清单', desc: '集中查看或撤销你之前点过“Always Allow”的文件路径、命令和域名权限。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Command Allowlist / Denylist', zh: '终端命令白名单 / 黑名单', desc: '配置永远免审直接放行的安全命令，或永远禁止运行的危险命令。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Browser Allowlist', zh: '内置浏览器允许访问的域名', desc: '管理浏览器子智能体可自动访问的网站白名单。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Appearance', zh: '外观与主题', desc: '切换浅色（Light）、深色（Dark）或跟随系统主题，以及调整聊天列宽度。' },
+      { cat: 'settings', path: 'Settings > Global', en: 'Notifications & App Settings', zh: '系统通知与客户端常驻设置', desc: '配置任务完成桌面提醒、保持电脑不休眠（Keep computer awake）、后台驻留（Run in background）与自动检查更新。' },
+      { cat: 'settings', path: 'Settings > Project', en: 'Project-Level Overrides', zh: '当前项目独立覆盖权限', desc: '针对单个项目单独设置 Auto-Execution Policy（自动执行）、Sandbox Mode（沙盒）与文件/网络策略，优先级高于全局设置。' },
+
+      // IDE
+      { cat: 'ide', path: 'Antigravity IDE (Ctrl+Shift+P)', en: 'Configure Display Language', zh: '切换 IDE 原生界面为中文', desc: '在基于 VS Code 的 Antigravity IDE 中按 Ctrl+Shift+P 输入此命令，安装 Chinese (Simplified) 即可把编辑器菜单彻底切成简体中文。' },
+      { cat: 'ide', path: 'Antigravity IDE', en: 'Inline Command (Ctrl+I) & Supercomplete (Tab)', zh: '行内指令编辑与超级补全', desc: '选中代码按 Ctrl+I 直接用中文下达重构指令；编码时按 Tab 一键采纳多行预测补全或自动导包。' }
+    ];
+
+    let activeCat = 'all';
+    let query = '';
+
+    const tabsEl = document.getElementById('tabs');
+    const containerEl = document.getElementById('items-container');
+    const emptyEl = document.getElementById('empty-state');
+    const countBadge = document.getElementById('count-badge');
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-btn');
+
+    function renderTabs() {
+      tabsEl.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === activeCat;
+        const cls = isActive
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+          : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90';
+        return `<button type="button" data-cat="${cat.id}" class="px-3 py-1.5 rounded-lg text-xs transition shrink-0 ${cls}">${cat.label}</button>`;
+      }).join('');
+
+      tabsEl.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.getAttribute('data-cat');
+          syncRegionButtons();
+          renderTabs();
+          renderItems();
+        });
+      });
+    }
+
+    function syncRegionButtons() {
+      document.querySelectorAll('.region-btn').forEach(btn => {
+        const reg = btn.getAttribute('data-region');
+        if (reg === activeCat) {
+          btn.classList.add('border-[var(--primary)]');
+        } else {
+          btn.classList.remove('border-[var(--primary)]');
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function renderItems() {
+      const q = query.trim().toLowerCase();
+      const filtered = UI_ITEMS.filter(item => {
+        const catOk = activeCat === 'all' || item.cat === activeCat;
+        if (!catOk) return false;
+        if (!q) return true;
+        return (
+          item.en.toLowerCase().includes(q) ||
+          item.zh.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.path.toLowerCase().includes(q)
+        );
+      });
+
+      countBadge.textContent = `显示 ${filtered.length} / ${UI_ITEMS.length} 项`;
+      clearBtn.classList.toggle('hidden', !q);
+
+      if (filtered.length === 0) {
+        containerEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      containerEl.innerHTML = filtered.map((item, idx) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] truncate">${escapeHtml(item.path)}</span>
+              <button type="button" data-copy="${escapeHtml(item.en)}" class="copy-btn text-xs text-[var(--link)] hover:underline shrink-0">复制原词</button>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-0.5">
+              <span class="font-mono text-sm font-bold text-[var(--code-foreground)]">${escapeHtml(item.en)}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">→</span>
+              <span class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(item.zh)}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(item.desc)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      containerEl.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+          }
+          const prev = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(() => { btn.textContent = prev; }, 1200);
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      query = e.target.value;
+      renderItems();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      query = '';
+      searchInput.value = '';
+      renderItems();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const reg = btn.getAttribute('data-region');
+        activeCat = activeCat === reg ? 'all' : reg;
+        syncRegionButtons();
+        renderTabs();
+        renderItems();
+      });
+    });
+
+    renderTabs();
+    renderItems();
+  </script>
+</body>
+</html>
