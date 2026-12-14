@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "antigravity-zh-cn",
+  "displayName": "Antigravity 简体中文助手",
+  "version": "1.0.0",
+  "description": "全局简体中文交互规则与 Antigravity 界面中英对照翻译导航：强制 AI 全程使用中文，提及英文菜单/按钮时自动标注中文翻译，并提供交互式中文界面速查面板。",
+  "repository": "https://github.com/du-qingyu/antigravity-zh-cn",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Antigravity 全中文界面与设置速查面板",
+    "帮我把 Settings 里的所有英文设置项翻译并解释一遍",
+    "把这张界面截图里的英文菜单和选项翻译成中文"
+  ]
+}
